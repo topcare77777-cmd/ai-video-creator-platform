@@ -3,5 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "python -m http.server 4173", "test": "node --test" }
+  "scripts": { "dev": "python -m http.server 4173", "test": "node --test" },
+  "dependencies": { "@supabase/supabase-js": "^2.57.0" }
 }

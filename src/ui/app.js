@@ -5,23 +5,30 @@ const navItems = [
   ['dashboard', '⌂', 'Overview'], ['projects', '▣', 'Video Saya'], ['templates', '◇', 'Template'], ['settings', '⚙', 'Pengaturan']
 ];
 
-function sidebar(route) {
+function sidebar(route, session, rerender) {
   const links = navItems.map(([key, glyph, label]) => el('button', {
     className: `nav-item ${route === key ? 'is-active' : ''}`,
     onClick: () => router.navigate(key), 'aria-current': route === key ? 'page' : 'false'
   }, [icon(glyph), el('span', { textContent: label })]));
   return el('aside', { className: 'sidebar' }, [
     el('div', { className: 'brand' }, [el('div', { className: 'brand-mark', textContent: '✦' }), el('div', {}, [el('strong', { textContent: 'Studio AI' }), el('small', { textContent: 'VIDEO CREATOR' })])]),
-    el('div', { className: 'workspace-switcher' }, [el('span', { className: 'workspace-dot' }), el('span', { textContent: 'Studio Konten Utama' }), el('span', { className: 'muted', textContent: '⌄' })]),
+    el('div', { className: 'workspace-switcher' }, [el('span', { className: 'workspace-dot' }), el('span', { textContent: session.workspace.name }), el('span', { className: 'muted', textContent: '⌄' })]),
     el('p', { className: 'nav-label', textContent: 'WORKSPACE' }), ...links,
     el('div', { className: 'sidebar-spacer' }),
     el('div', { className: 'upgrade-card' }, [el('div', { className: 'upgrade-icon', textContent: '✦' }), el('strong', { textContent: 'Buka potensi penuh' }), el('p', { textContent: 'Upgrade untuk lebih banyak kredit AI dan fitur lanjutan.' }), el('button', { className: 'button button-light', textContent: 'Lihat paket' })]),
-    el('div', { className: 'sidebar-footer' }, [el('div', { className: 'avatar avatar-small', textContent: 'PS' }), el('div', {}, [el('strong', { textContent: 'Pemilik Studio' }), el('small', { className: 'muted', textContent: 'Personal plan' })]), icon('⋮')])
+    el('div', { className: 'sidebar-footer' }, [el('div', { className: 'avatar avatar-small', textContent: session.session?.user.initials || 'PS' }), el('div', {}, [el('strong', { textContent: session.session?.user.name || 'Mode demo' }), el('small', { className: 'muted', textContent: session.workspace.plan })]), el('button', { className: 'row-menu', onClick: async () => { await session.signOut(); rerender(); }, textContent: '↪', 'aria-label': 'Keluar' })])
   ]);
 }
 
-function topbar() {
-  return el('header', { className: 'topbar' }, [el('div', { className: 'mobile-brand', textContent: '✦ Studio AI' }), el('div', { className: 'topbar-actions' }, [el('button', { className: 'icon-button', 'aria-label': 'Notifikasi', textContent: '♢' }), el('div', { className: 'avatar', textContent: 'PS' }), el('span', { className: 'user-name', textContent: 'Pemilik Studio' })])]);
+function topbar(session, rerender) {
+  const signIn = el('button', { className: 'button button-small', onClick: () => showSignIn(session, rerender), textContent: 'Masuk' });
+  return el('header', { className: 'topbar' }, [el('div', { className: 'mobile-brand', textContent: '✦ Studio AI' }), el('div', { className: 'topbar-actions' }, [el('span', { className: 'environment-badge', textContent: 'SUPABASE' }), el('button', { className: 'icon-button', 'aria-label': 'Notifikasi', textContent: '♢' }), el('div', { className: 'avatar', textContent: session.session ? 'PS' : '?' }), el('span', { className: 'user-name', textContent: session.session?.user.email || 'Belum masuk' }), !session.session && signIn])]);
+}
+
+function showSignIn(session, rerender) {
+  const email = window.prompt('Masukkan email Supabase:');
+  const password = email?.trim() ? window.prompt('Masukkan password Supabase:') : null;
+  if (email?.trim() && password) session.signIn(email.trim(), password).then(rerender).catch((error) => window.alert(`Login gagal: ${error.message}`));
 }
 
 function dashboard(state) {
@@ -39,4 +46,4 @@ function placeholder(route) {
   return el('main', { className: 'main-content placeholder-page' }, [el('p', { className: 'eyebrow', textContent: 'BUILD 001 · PLACEHOLDER' }), el('h1', { textContent: title }), el('p', { className: 'subtitle', textContent: desc }), el('div', { className: 'empty-state' }, [el('span', { className: 'empty-icon', textContent: '✦' }), el('strong', { textContent: 'Modul sedang disiapkan' }), el('p', { className: 'muted', textContent: 'Fondasi navigasi sudah aktif. Fitur lengkap akan dibangun pada roadmap berikutnya.' })])]);
 }
 
-export function renderApp(state, route) { return el('div', { className: 'app-frame' }, [sidebar(route), el('div', { className: 'page-frame' }, [topbar(), route === 'dashboard' ? dashboard(state) : placeholder(route)])]); }
+export function renderApp(state, session, route, rerender) { return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : placeholder(route)])]); }
