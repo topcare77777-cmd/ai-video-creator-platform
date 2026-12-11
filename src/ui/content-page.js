@@ -19,7 +19,7 @@ export function contentPage() {
     const button = form.querySelector('button');
     button.disabled = true;
     result.replaceChildren(el('strong', { textContent: 'Mengirim job...' }), el('p', { className: 'muted', textContent: 'Menyiapkan permintaan content engine.' }));
-    try { const job = await requestContentGeneration({ ...data, durationSeconds: Number(data.durationSeconds) }); result.replaceChildren(el('strong', { textContent: 'Job berhasil dibuat' }), el('p', { className: 'muted', textContent: `Job ID: ${job.jobId}` })); }
+    try { const job = await requestContentGeneration({ ...data, durationSeconds: Number(data.durationSeconds) }); result.replaceChildren(el('strong', { textContent: 'Script berhasil dibuat' }), el('p', { className: 'muted', textContent: `Job ID: ${job.jobId}` }), el('pre', { className: 'generated-script', textContent: job.result.text })); }
     catch (error) { result.replaceChildren(el('strong', { textContent: 'Belum dapat diproses' }), el('p', { className: 'muted', textContent: error.message })); }
     finally { button.disabled = false; }
   });
