@@ -1,9 +1,9 @@
-const localConfig = await import('./runtime.local.js').catch(() => ({ localRuntimeConfig: {} }));
+const env = import.meta.env || {};
 
 export const runtimeConfig = Object.freeze({
   appEnv: 'development',
-  supabaseUrl: localConfig.localRuntimeConfig?.supabaseUrl || '',
-  supabaseAnonKey: localConfig.localRuntimeConfig?.supabaseAnonKey || '',
+  supabaseUrl: env.VITE_SUPABASE_URL || '',
+  supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY || '',
   authMode: 'supabase'
 });
 

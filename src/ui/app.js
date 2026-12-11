@@ -1,8 +1,9 @@
 import { router } from '../router.js';
 import { el, icon } from './dom.js';
+import { contentPage } from './content-page.js';
 
 const navItems = [
-  ['dashboard', '⌂', 'Overview'], ['projects', '▣', 'Video Saya'], ['templates', '◇', 'Template'], ['settings', '⚙', 'Pengaturan']
+  ['dashboard', '⌂', 'Overview'], ['projects', '▣', 'Video Saya'], ['content', '✦', 'AI Content'], ['templates', '◇', 'Template'], ['settings', '⚙', 'Pengaturan']
 ];
 
 function sidebar(route, session, rerender) {
@@ -62,4 +63,4 @@ function projectsPage(state, session, projectService, rerender) {
   return el('main', { className: 'main-content' }, [el('section', { className: 'welcome-row' }, [el('div', {}, [el('p', { className: 'eyebrow', textContent: 'BUILD 003 · PROJECT MANAGER' }), el('h1', { textContent: 'Video Saya' }), el('p', { className: 'subtitle', textContent: 'Kelola ide dan progres produksi konten Anda.' })]), el('span', { className: 'project-count', textContent: `${state.projects.length} project` })]), el('section', { className: 'panel' }, [el('div', { className: 'panel-heading' }, [el('div', {}, [el('h2', { textContent: 'Buat project baru' }), el('p', { className: 'muted', textContent: 'Mulai dari topik, lalu lanjutkan ke workflow AI.' })])]), form]), el('section', { className: 'panel project-manager-panel' }, [el('div', { className: 'panel-heading manager-toolbar' }, [el('div', {}, [el('h2', { textContent: 'Semua project' }), el('p', { className: 'muted', textContent: 'Cari dan filter project Anda.' })]), el('div', { className: 'toolbar-fields' }, [search, filter])]), list])]);
 }
 
-export function renderApp(state, session, projectService, route, rerender) { return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : route === 'projects' ? projectsPage(state, session, projectService, rerender) : placeholder(route)])]); }
+export function renderApp(state, session, projectService, route, rerender) { return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : route === 'projects' ? projectsPage(state, session, projectService, rerender) : route === 'content' ? contentPage() : placeholder(route)])]); }

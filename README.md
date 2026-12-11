@@ -5,10 +5,18 @@ Fondasi BUILD 001 untuk platform produksi video berbasis AI dengan antarmuka Bah
 ## Menjalankan lokal
 
 ```bash
+npm install
 npm run dev
 ```
 
-Buka `http://localhost:4173`. Karena fondasi ini memakai Vanilla JS ES Modules, server HTTP diperlukan agar module dapat dimuat dengan benar.
+Buka `http://localhost:4173`. Frontend tetap Vanilla JS ES Modules; Vite hanya dipakai untuk bundling dependency dan deployment.
+
+Untuk build deployment:
+
+```bash
+npm run build
+npm run preview
+```
 
 ## Cakupan BUILD 001
 

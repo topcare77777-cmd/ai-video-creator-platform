@@ -1,4 +1,4 @@
-const routes = new Set(['dashboard', 'projects', 'templates', 'settings']);
+const routes = new Set(['dashboard', 'projects', 'content', 'templates', 'settings']);
 const listeners = new Set();
 
 export const router = {
