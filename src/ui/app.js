@@ -28,7 +28,7 @@ function topbar(session, rerender) {
 function showSignIn(session, rerender) {
   const email = window.prompt('Masukkan email Supabase:');
   const password = email?.trim() ? window.prompt('Masukkan password Supabase:') : null;
-  if (email?.trim() && password) session.signIn(email.trim(), password).then(rerender).catch((error) => window.alert(`Login gagal: ${error.message}`));
+  if (email?.trim() && password) session.signIn(email.trim(), password).then(() => window.location.reload()).catch((error) => window.alert(`Login gagal: ${error.message}`));
 }
 
 function dashboard(state) {
@@ -46,4 +46,20 @@ function placeholder(route) {
   return el('main', { className: 'main-content placeholder-page' }, [el('p', { className: 'eyebrow', textContent: 'BUILD 001 · PLACEHOLDER' }), el('h1', { textContent: title }), el('p', { className: 'subtitle', textContent: desc }), el('div', { className: 'empty-state' }, [el('span', { className: 'empty-icon', textContent: '✦' }), el('strong', { textContent: 'Modul sedang disiapkan' }), el('p', { className: 'muted', textContent: 'Fondasi navigasi sudah aktif. Fitur lengkap akan dibangun pada roadmap berikutnya.' })])]);
 }
 
-export function renderApp(state, session, route, rerender) { return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : placeholder(route)])]); }
+function projectsPage(state, session, projectService, rerender) {
+  const search = el('input', { className: 'field-input', type: 'search', placeholder: 'Cari video...' });
+  const filter = el('select', { className: 'field-input', 'aria-label': 'Filter tipe video' }, [el('option', { value: 'all', textContent: 'Semua tipe' }), el('option', { value: 'Faceless', textContent: 'Faceless' }), el('option', { value: 'AI Avatar', textContent: 'AI Avatar' }), el('option', { value: 'Mixed', textContent: 'Mixed' })]);
+  const list = el('div', { className: 'project-list project-manager-list' });
+  const renderList = () => {
+    const query = search.value.toLowerCase();
+    const selected = filter.value;
+    list.replaceChildren(...state.projects.filter((project) => project.title.toLowerCase().includes(query) && (selected === 'all' || project.type === selected)).map((project) => el('div', { className: 'project-row project-manager-row' }, [el('div', { className: 'thumbnail', textContent: project.type === 'Faceless' ? '◒' : project.type === 'AI Avatar' ? '◉' : '◈' }), el('div', { className: 'project-info' }, [el('strong', { textContent: project.title }), el('span', { className: 'muted', textContent: `${project.type} · diperbarui ${project.updated}` })]), el('span', { className: `status status-${project.status === 'Draft' ? 'draft' : project.status.includes('review') ? 'review' : 'progress'}`, textContent: project.status }), el('div', { className: 'progress-wrap' }, [el('div', { className: 'progress-bar' }, [el('span', { style: `width:${project.progress}%` })]), el('small', { textContent: `${project.progress}%` })])])));
+  };
+  search.addEventListener('input', renderList); filter.addEventListener('change', renderList);
+  const form = el('form', { className: 'new-project-form' }, [el('input', { className: 'field-input', name: 'title', required: 'true', placeholder: 'Contoh: 5 tips membuat konten konsisten' }), el('select', { className: 'field-input', name: 'type' }, [el('option', { value: 'Faceless', textContent: 'Faceless' }), el('option', { value: 'AI Avatar', textContent: 'AI Avatar' }), el('option', { value: 'Mixed', textContent: 'Mixed' })]), el('button', { className: 'button button-primary', type: 'submit', textContent: 'Tambah project' })]);
+  form.addEventListener('submit', async (event) => { event.preventDefault(); const submit = form.querySelector('button[type="submit"]'); submit.disabled = true; try { const project = await projectService.create({ title: form.elements.title.value.trim(), type: form.elements.type.value }, session.workspace.id, session.session?.user.id); state.projects = [project, ...state.projects]; form.reset(); rerender(); } catch (error) { window.alert(`Project gagal dibuat: ${error.message}`); } finally { submit.disabled = false; } });
+  renderList();
+  return el('main', { className: 'main-content' }, [el('section', { className: 'welcome-row' }, [el('div', {}, [el('p', { className: 'eyebrow', textContent: 'BUILD 003 · PROJECT MANAGER' }), el('h1', { textContent: 'Video Saya' }), el('p', { className: 'subtitle', textContent: 'Kelola ide dan progres produksi konten Anda.' })]), el('span', { className: 'project-count', textContent: `${state.projects.length} project` })]), el('section', { className: 'panel' }, [el('div', { className: 'panel-heading' }, [el('div', {}, [el('h2', { textContent: 'Buat project baru' }), el('p', { className: 'muted', textContent: 'Mulai dari topik, lalu lanjutkan ke workflow AI.' })])]), form]), el('section', { className: 'panel project-manager-panel' }, [el('div', { className: 'panel-heading manager-toolbar' }, [el('div', {}, [el('h2', { textContent: 'Semua project' }), el('p', { className: 'muted', textContent: 'Cari dan filter project Anda.' })]), el('div', { className: 'toolbar-fields' }, [search, filter])]), list])]);
+}
+
+export function renderApp(state, session, projectService, route, rerender) { return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : route === 'projects' ? projectsPage(state, session, projectService, rerender) : placeholder(route)])]); }

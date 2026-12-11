@@ -1,3 +1,5 @@
+import { supabase } from './supabase-client.js';
+
 const WORKSPACE_KEY = 'studio-ai-active-workspace';
 
 export const defaultWorkspaces = Object.freeze([
@@ -6,15 +8,20 @@ export const defaultWorkspaces = Object.freeze([
 
 export function createWorkspaceService() {
   return {
-    list() { return defaultWorkspaces; },
-    getActive() {
-      const savedId = window.localStorage.getItem(WORKSPACE_KEY);
-      return defaultWorkspaces.find((workspace) => workspace.id === savedId) || defaultWorkspaces[0];
+    async list(userId) {
+      if (!supabase || !userId) return defaultWorkspaces;
+      const { data, error } = await supabase.from('workspace_members').select('role, workspace:workspaces(id, name)').eq('user_id', userId);
+      if (error) throw error;
+      return data.map((membership) => ({ ...membership.workspace, plan: 'Personal', role: membership.role }));
     },
-    setActive(workspaceId) {
-      const workspace = defaultWorkspaces.find((item) => item.id === workspaceId);
+    getActive(workspaces = defaultWorkspaces) {
+      const savedId = window.localStorage.getItem(WORKSPACE_KEY);
+      return workspaces.find((workspace) => workspace.id === savedId) || workspaces[0];
+    },
+    setActive(workspaceId, workspaces = defaultWorkspaces) {
+      const workspace = workspaces.find((item) => item.id === workspaceId);
       if (workspace) window.localStorage.setItem(WORKSPACE_KEY, workspace.id);
-      return workspace || defaultWorkspaces[0];
+      return workspace || workspaces[0];
     }
   };
 }
