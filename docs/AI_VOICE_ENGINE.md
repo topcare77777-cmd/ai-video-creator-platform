@@ -4,6 +4,8 @@
 
 - Voice brief tervalidasi di domain layer.
 - UI mendukung teks narasi, bahasa, voice ID, speed, dan format.
+- UI menyediakan profil suara pria dewasa, wanita dewasa, anak laki-laki, dan anak perempuan.
+- Voice ID setiap profil dikonfigurasi server-side melalui environment variable; aplikasi tidak menebak atau mengekspos Voice ID provider.
 - Request melewati session Supabase ke `/api/v1/voice/generate`.
 - Adapter ElevenLabs server-side mengubah teks menjadi MP3.
 - Audio diunggah ke bucket private `audio-assets`.

@@ -8,7 +8,7 @@ export function createSessionState(authService, workspaceService) {
     isAuthenticated() { return Boolean(this.session); },
     async initialize() {
       try { this.session = await authService.getSession(); this.authStatus = this.session ? 'authenticated' : 'signed-out'; if (this.session) { this.workspaces = await workspaceService.list(this.session.user.id); this.workspace = workspaceService.getActive(this.workspaces); } }
-      catch (error) { this.authStatus = 'error'; this.authError = error.message; }
+      catch (error) { this.authStatus = 'error'; this.authError = error.message; throw error; }
     },
     async signIn(email, password) {
       this.authStatus = 'loading';

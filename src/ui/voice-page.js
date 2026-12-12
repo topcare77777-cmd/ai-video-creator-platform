@@ -1,4 +1,4 @@
-import { voiceDefaults } from '../domain/voice-model.js';
+import { voiceDefaults, voiceProfiles } from '../domain/voice-model.js';
 import { requestVoiceGeneration } from '../services/voice-service.js';
 import { el, icon } from './dom.js';
 
@@ -7,7 +7,7 @@ export function voicePage() {
     el('label', { className: 'form-label' }, [el('span', { textContent: 'Teks narasi' }), el('textarea', { className: 'field-input field-textarea', name: 'text', required: 'true', placeholder: 'Tempelkan script yang ingin diubah menjadi voice-over...' })]),
     el('div', { className: 'form-grid' }, [
       el('label', { className: 'form-label' }, [el('span', { textContent: 'Bahasa' }), el('select', { className: 'field-input', name: 'language' }, ['Indonesia', 'English'].map((value) => el('option', { value, textContent: value })))]),
-      el('label', { className: 'form-label' }, [el('span', { textContent: 'Voice' }), el('select', { className: 'field-input', name: 'voiceId' }, [el('option', { value: voiceDefaults.voiceId, textContent: 'Default Indonesia — Female' })])]),
+      el('label', { className: 'form-label' }, [el('span', { textContent: 'Voice' }), el('select', { className: 'field-input', name: 'voiceProfile' }, voiceProfiles.map(({ value, label }) => el('option', { value, textContent: label })))]),
       el('label', { className: 'form-label' }, [el('span', { textContent: 'Kecepatan' }), el('input', { className: 'field-input', name: 'speed', type: 'number', min: '0.75', max: '1.25', step: '0.05', value: voiceDefaults.speed })])
     ]),
     el('button', { className: 'button button-primary', type: 'submit' }, [icon('◷'), el('span', { textContent: 'Buat voice-over' })])

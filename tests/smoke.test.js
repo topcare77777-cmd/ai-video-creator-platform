@@ -31,15 +31,15 @@ test('content request memvalidasi topic dan parameter video', () => {
 });
 
 test('voice request memvalidasi teks dan speed', () => {
-  assert.equal(validateVoiceRequest({ text: 'Narasi pendek', language: 'Indonesia', speed: 1, format: 'mp3' }).valid, true);
+  assert.equal(validateVoiceRequest({ text: 'Narasi pendek', language: 'Indonesia', voiceProfile: 'adult-female', speed: 1, format: 'mp3' }).valid, true);
   assert.equal(validateVoiceRequest({ text: '', language: 'Indonesia', speed: 2, format: 'mp3' }).valid, false);
 });
 
 test('ElevenLabs adapter membentuk request server-side', async () => {
   let captured;
-  const provider = createElevenLabsTtsProvider({ apiKey: 'test-key', modelId: 'test-model', defaultVoiceId: 'test-voice', fetchImpl: async (url, options) => { captured = { url: String(url), options }; return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(4) }; } });
-  const result = await provider.synthesize({ text: 'Halo dunia', language: 'Indonesia', format: 'mp3' });
+  const provider = createElevenLabsTtsProvider({ apiKey: 'test-key', modelId: 'test-model', defaultVoiceId: 'test-voice', voiceIds: { 'adult-male': 'adult-male-voice' }, fetchImpl: async (url, options) => { captured = { url: String(url), options }; return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(4) }; } });
+  const result = await provider.synthesize({ text: 'Halo dunia', language: 'Indonesia', voiceProfile: 'adult-male', format: 'mp3' });
   assert.equal(result.mimeType, 'audio/mpeg');
   assert.equal(captured.options.headers['xi-api-key'], 'test-key');
-  assert.match(captured.url, /test-voice/);
+  assert.match(captured.url, /adult-male-voice/);
 });

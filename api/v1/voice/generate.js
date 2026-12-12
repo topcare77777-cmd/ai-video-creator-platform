@@ -23,7 +23,17 @@ export default async function handler(request, response) {
   const assetId = crypto.randomUUID();
   const storagePath = `${membership.workspace_id}/${input.projectId || 'standalone'}/${assetId}.mp3`;
   try {
-    const provider = createElevenLabsTtsProvider({ apiKey: process.env.ELEVENLABS_API_KEY, modelId: process.env.ELEVENLABS_MODEL_ID, defaultVoiceId: process.env.ELEVENLABS_DEFAULT_VOICE_ID });
+    const provider = createElevenLabsTtsProvider({
+      apiKey: process.env.ELEVENLABS_API_KEY,
+      modelId: process.env.ELEVENLABS_MODEL_ID,
+      defaultVoiceId: process.env.ELEVENLABS_DEFAULT_VOICE_ID,
+      voiceIds: {
+        'adult-male': process.env.ELEVENLABS_ADULT_MALE_VOICE_ID,
+        'adult-female': process.env.ELEVENLABS_ADULT_FEMALE_VOICE_ID,
+        'child-male': process.env.ELEVENLABS_CHILD_MALE_VOICE_ID,
+        'child-female': process.env.ELEVENLABS_CHILD_FEMALE_VOICE_ID
+      }
+    });
     const audio = await provider.synthesize(input);
     const upload = await supabase.storage.from('audio-assets').upload(storagePath, audio.audio, { contentType: audio.mimeType, upsert: false });
     if (upload.error) throw new Error(`Audio storage upload failed: ${upload.error.message}`);
