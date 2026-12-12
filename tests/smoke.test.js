@@ -6,6 +6,7 @@ import { createProjectService } from '../src/services/project-service.js';
 import { validateContentRequest } from '../src/domain/content-model.js';
 import { validateVoiceRequest } from '../src/domain/voice-model.js';
 import { createElevenLabsTtsProvider } from '../src/services/elevenlabs-tts-provider.js';
+import { validateVisualRequest } from '../src/domain/visual-model.js';
 
 test('app state menyediakan metrik dan proyek awal', () => {
   const state = createAppState();
@@ -42,4 +43,9 @@ test('ElevenLabs adapter membentuk request server-side', async () => {
   assert.equal(result.mimeType, 'audio/mpeg');
   assert.equal(captured.options.headers['xi-api-key'], 'test-key');
   assert.match(captured.url, /adult-male-voice/);
+});
+
+test('visual request memvalidasi mode dan rasio', () => {
+  assert.equal(validateVisualRequest({ prompt: 'Meja kerja minimalis', mode: 'image', style: 'cinematic', aspectRatio: '9:16', durationSeconds: 5 }).valid, true);
+  assert.equal(validateVisualRequest({ prompt: '', mode: 'unknown', style: 'cinematic', aspectRatio: '4:3', durationSeconds: 30 }).valid, false);
 });
