@@ -23,7 +23,10 @@ export function authPage(session, rerender) {
       await session.signIn(form.elements.email.value.trim(), form.elements.password.value);
       rerender();
     } catch (error) {
-      errorText.textContent = error.message || 'Login gagal. Periksa email dan password.';
+      const message = error.message === 'Failed to fetch'
+        ? 'Supabase tidak dapat dihubungi. Periksa VITE_SUPABASE_URL dan status project Supabase.'
+        : error.message || 'Login gagal. Periksa email dan password.';
+      errorText.textContent = message;
       errorText.hidden = false;
     } finally {
       submit.disabled = false;
