@@ -7,6 +7,7 @@ import { validateContentRequest } from '../src/domain/content-model.js';
 import { validateVoiceRequest } from '../src/domain/voice-model.js';
 import { createElevenLabsTtsProvider } from '../src/services/elevenlabs-tts-provider.js';
 import { validateVisualRequest } from '../src/domain/visual-model.js';
+import { createOpenAiImageProvider } from '../src/services/openai-image-provider.js';
 
 test('app state menyediakan metrik dan proyek awal', () => {
   const state = createAppState();
@@ -48,4 +49,12 @@ test('ElevenLabs adapter membentuk request server-side', async () => {
 test('visual request memvalidasi mode dan rasio', () => {
   assert.equal(validateVisualRequest({ prompt: 'Meja kerja minimalis', mode: 'image', style: 'cinematic', aspectRatio: '9:16', durationSeconds: 5 }).valid, true);
   assert.equal(validateVisualRequest({ prompt: '', mode: 'unknown', style: 'cinematic', aspectRatio: '4:3', durationSeconds: 30 }).valid, false);
+});
+
+test('OpenAI image adapter memetakan rasio portrait', async () => {
+  let captured;
+  const provider = createOpenAiImageProvider({ apiKey: 'test-key', modelId: 'test-image-model', client: { images: { generate: async (input) => { captured = input; return { data: [{ b64_json: Buffer.from('png').toString('base64') }] }; } } } });
+  const result = await provider.generate({ prompt: 'Meja kerja', style: 'cinematic', aspectRatio: '9:16' });
+  assert.equal(captured.size, '1024x1536');
+  assert.equal(result.mimeType, 'image/png');
 });
