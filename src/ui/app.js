@@ -28,9 +28,42 @@ function topbar(session, rerender) {
 }
 
 function showSignIn(session, rerender) {
-  const email = window.prompt('Masukkan email Supabase:');
-  const password = email?.trim() ? window.prompt('Masukkan password Supabase:') : null;
-  if (email?.trim() && password) session.signIn(email.trim(), password).then(() => window.location.reload()).catch((error) => window.alert(`Login gagal: ${error.message}`));
+  const overlay = el('div', { className: 'auth-overlay', role: 'presentation' });
+  const form = el('form', { className: 'auth-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'auth-title' }, [
+    el('button', { className: 'auth-close', type: 'button', 'aria-label': 'Tutup login', textContent: '×', onClick: () => overlay.remove() }),
+    el('div', { className: 'auth-brand-mark', textContent: '✦' }),
+    el('p', { className: 'eyebrow', textContent: 'STUDIO AI' }),
+    el('h2', { id: 'auth-title', textContent: 'Masuk ke akun Anda' }),
+    el('p', { className: 'auth-subtitle', textContent: 'Gunakan akun Supabase untuk melanjutkan ke workspace.' }),
+    el('label', { className: 'form-label' }, [el('span', { textContent: 'Email' }), el('input', { className: 'field-input', name: 'email', type: 'email', autocomplete: 'email', required: 'true', placeholder: 'nama@email.com' })]),
+    el('label', { className: 'form-label' }, [el('span', { textContent: 'Password' }), el('input', { className: 'field-input', name: 'password', type: 'password', autocomplete: 'current-password', required: 'true', placeholder: 'Masukkan password' })]),
+    el('p', { className: 'auth-error', role: 'alert', hidden: 'true' }),
+    el('button', { className: 'button button-primary auth-submit', type: 'submit', textContent: 'Masuk' }),
+    el('p', { className: 'auth-note', textContent: 'Belum punya akun? Buat user melalui Supabase Auth terlebih dahulu.' })
+  ]);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submit = form.querySelector('.auth-submit');
+    const errorText = form.querySelector('.auth-error');
+    submit.disabled = true;
+    submit.textContent = 'Memproses...';
+    errorText.hidden = true;
+    try {
+      await session.signIn(form.elements.email.value.trim(), form.elements.password.value);
+      overlay.remove();
+      rerender();
+    } catch (error) {
+      errorText.textContent = error.message || 'Login gagal. Periksa email dan password.';
+      errorText.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Masuk';
+    }
+  });
+  overlay.addEventListener('click', (event) => { if (event.target === overlay) overlay.remove(); });
+  overlay.append(form);
+  document.body.append(overlay);
+  form.elements.email.focus();
 }
 
 function dashboard(state) {
