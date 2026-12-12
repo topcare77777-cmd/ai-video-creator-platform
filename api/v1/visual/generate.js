@@ -32,6 +32,7 @@ export default async function handler(request, response) {
     return response.status(200).json({ jobId: asset.id, status: asset.status, visualAssetId: asset.id, storagePath: asset.storage_path, format: asset.format, visualUrl: signed.data?.signedUrl || null });
   } catch (error) {
     console.error('openai-image-generation-failed', error);
+    if (error?.status === 429 || error?.code === 'insufficient_quota' || error?.code === 'credit_balance_exhausted') return response.status(402).json({ error: 'Kredit OpenAI habis. Tambahkan billing atau kredit pada project OpenAI sebelum membuat gambar.' });
     return response.status(502).json({ error: 'Provider gambar atau storage gagal memproses permintaan.' });
   }
 }
