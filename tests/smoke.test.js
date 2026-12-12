@@ -8,6 +8,8 @@ import { validateVoiceRequest } from '../src/domain/voice-model.js';
 import { createElevenLabsTtsProvider } from '../src/services/elevenlabs-tts-provider.js';
 import { validateVisualRequest } from '../src/domain/visual-model.js';
 import { createOpenAiImageProvider } from '../src/services/openai-image-provider.js';
+import { validateScene } from '../src/domain/scene-model.js';
+import { createSceneService } from '../src/services/scene-service.js';
 
 test('app state menyediakan metrik dan proyek awal', () => {
   const state = createAppState();
@@ -57,4 +59,14 @@ test('OpenAI image adapter memetakan rasio portrait', async () => {
   const result = await provider.generate({ prompt: 'Meja kerja', style: 'cinematic', aspectRatio: '9:16' });
   assert.equal(captured.size, '1024x1536');
   assert.equal(result.mimeType, 'image/png');
+});
+
+test('scene model memvalidasi durasi dan tipe visual', () => {
+  assert.equal(validateScene({ title: 'Opening', durationSeconds: 5, visualType: 'image' }).valid, true);
+  assert.equal(validateScene({ title: '', durationSeconds: 300, visualType: 'unknown' }).valid, false);
+});
+
+test('scene service tersedia untuk persistence project', () => {
+  assert.equal(typeof createSceneService().list, 'function');
+  assert.equal(typeof createSceneService().save, 'function');
 });

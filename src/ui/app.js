@@ -4,9 +4,10 @@ import { contentPage } from './content-page.js';
 import { voicePage } from './voice-page.js';
 import { visualPage } from './visual-page.js';
 import { authPage } from './auth-page.js';
+import { editorPage } from './editor-page.js';
 
 const navItems = [
-  ['dashboard', '⌂', 'Overview'], ['projects', '▣', 'Video Saya'], ['content', '✦', 'AI Content'], ['voice', '◷', 'AI Voice'], ['visual', '◇', 'AI Visual'], ['templates', '◇', 'Template'], ['settings', '⚙', 'Pengaturan']
+  ['dashboard', '⌂', 'Overview'], ['projects', '▣', 'Video Saya'], ['content', '✦', 'AI Content'], ['voice', '◷', 'AI Voice'], ['visual', '◇', 'AI Visual'], ['editor', '▤', 'Editor Video'], ['templates', '◇', 'Template'], ['settings', '⚙', 'Pengaturan']
 ];
 
 function sidebar(route, session, rerender) {
@@ -101,5 +102,5 @@ function projectsPage(state, session, projectService, rerender) {
 
 export function renderApp(state, session, projectService, route, rerender) {
   if (!session.isAuthenticated()) return authPage(session, rerender);
-  return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : route === 'projects' ? projectsPage(state, session, projectService, rerender) : route === 'content' ? contentPage() : route === 'voice' ? voicePage() : route === 'visual' ? visualPage() : placeholder(route)])]);
+  return el('div', { className: 'app-frame' }, [sidebar(route, session, rerender), el('div', { className: 'page-frame' }, [topbar(session, rerender), route === 'dashboard' ? dashboard(state) : route === 'projects' ? projectsPage(state, session, projectService, rerender) : route === 'content' ? contentPage() : route === 'voice' ? voicePage() : route === 'visual' ? visualPage() : route === 'editor' ? editorPage(state, session) : placeholder(route)])]);
 }
