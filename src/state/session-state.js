@@ -13,8 +13,18 @@ export function createSessionState(authService, workspaceService) {
     async signIn(email, password) {
       this.authStatus = 'loading';
       this.authError = null;
-      try { this.session = await authService.signIn(email, password); this.workspaces = await workspaceService.list(this.session.user.id); this.workspace = workspaceService.getActive(this.workspaces); this.authStatus = 'authenticated'; }
-      catch (error) { this.authStatus = 'error'; this.authError = error.message; }
+      try {
+        this.session = await authService.signIn(email, password);
+        if (!this.session?.user?.id) throw new Error('Login belum selesai. Pastikan email sudah dikonfirmasi dan password benar.');
+        this.workspaces = await workspaceService.list(this.session.user.id);
+        this.workspace = workspaceService.getActive(this.workspaces);
+        this.authStatus = 'authenticated';
+      } catch (error) {
+        this.session = null;
+        this.authStatus = 'error';
+        this.authError = error.message;
+        throw error;
+      }
     },
     async signOut() { await authService.signOut(); this.session = null; this.authStatus = 'signed-out'; },
     selectWorkspace(id) { this.workspace = workspaceService.setActive(id); }
