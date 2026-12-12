@@ -10,6 +10,9 @@ import { validateVisualRequest } from '../src/domain/visual-model.js';
 import { createOpenAiImageProvider } from '../src/services/openai-image-provider.js';
 import { validateScene } from '../src/domain/scene-model.js';
 import { createSceneService } from '../src/services/scene-service.js';
+import { validateRenderRequest } from '../src/domain/render-model.js';
+import { buildFfmpegPlan, validateRenderManifest } from '../workers/render-worker/manifest.js';
+import { createWorkerClient } from '../workers/render-worker/supabase-client.js';
 
 test('app state menyediakan metrik dan proyek awal', () => {
   const state = createAppState();
@@ -69,4 +72,18 @@ test('scene model memvalidasi durasi dan tipe visual', () => {
 test('scene service tersedia untuk persistence project', () => {
   assert.equal(typeof createSceneService().list, 'function');
   assert.equal(typeof createSceneService().save, 'function');
+});
+
+test('render request membutuhkan project', () => {
+  assert.equal(validateRenderRequest({ projectId: 'project-1' }).valid, true);
+  assert.equal(validateRenderRequest({ projectId: '' }).valid, false);
+});
+
+test('render manifest menolak scene tanpa media asset', () => {
+  assert.throws(() => validateRenderManifest({ project: { id: 'project-1' }, scenes: [{ id: 'scene-1', duration_seconds: 5 }] }), /Asset media/);
+  assert.deepEqual(buildFfmpegPlan({ project: { id: 'project-1' }, scenes: [{ id: 'scene-1', duration_seconds: 5, media_path: 'visual/scene-1.png' }] }, 'out.mp4'), { outputPath: 'out.mp4', scenes: [{ input: 'visual/scene-1.png', durationSeconds: 5, narrationPath: null }] });
+});
+
+test('worker client menolak konfigurasi tanpa service key', () => {
+  assert.throws(() => createWorkerClient({ url: 'https://example.supabase.co', serviceRoleKey: '' }), /SUPABASE_SERVICE_ROLE_KEY/);
 });
