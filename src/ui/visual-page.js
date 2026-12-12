@@ -11,19 +11,20 @@ export function visualPage() {
       el('label', { className: 'form-label' }, [el('span', { textContent: 'Rasio' }), el('select', { className: 'field-input', name: 'aspectRatio' }, ['9:16', '1:1', '16:9'].map((value) => el('option', { value, textContent: value })))]),
       el('label', { className: 'form-label' }, [el('span', { textContent: 'Durasi (detik)' }), el('input', { className: 'field-input', name: 'durationSeconds', type: 'number', min: '1', max: '15', value: visualDefaults.durationSeconds })])
     ]),
-    el('button', { className: 'button button-primary', type: 'submit' }, [icon('◇'), el('span', { textContent: 'Siapkan visual brief' })])
+    el('button', { className: 'button button-primary', type: 'submit' }, [icon('◇'), el('span', { textContent: 'Generate gambar' })])
   ]);
-  const result = el('div', { className: 'content-result empty-state' }, [el('span', { className: 'empty-icon', textContent: '◇' }), el('strong', { textContent: 'Visual belum dibuat' }), el('p', { className: 'muted', textContent: 'Provider visual akan dihubungkan pada tahap konfigurasi berikutnya.' })]);
+  const result = el('div', { className: 'content-result empty-state' }, [el('span', { className: 'empty-icon', textContent: '◇' }), el('strong', { textContent: 'Visual belum dibuat' }), el('p', { className: 'muted', textContent: 'Pilih mode Gambar lalu klik Generate gambar.' })]);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
+    const normalizedMode = data.mode.toLowerCase() === 'gambar' ? 'image' : data.mode;
     const button = form.querySelector('button');
     button.disabled = true;
     result.replaceChildren(el('strong', { textContent: 'Memproses visual...' }), el('p', { className: 'muted', textContent: 'Provider gambar sedang menyiapkan asset.' }));
     try {
-      if (data.mode !== 'image') throw new Error('Provider video dan avatar belum dikonfigurasi. Mode gambar tersedia lebih dulu.');
-      const asset = await requestVisualGeneration({ ...data, durationSeconds: Number(data.durationSeconds) });
-      result.replaceChildren(el('strong', { textContent: 'Visual berhasil dibuat' }), el('p', { className: 'muted', textContent: `Asset ID: ${asset.visualAssetId}` }), asset.visualUrl ? el('img', { className: 'generated-visual', src: asset.visualUrl, alt: data.prompt }) : el('p', { className: 'muted', textContent: 'Asset tersimpan; signed URL belum tersedia.' }));
+      if (normalizedMode !== 'image') throw new Error('Provider video dan avatar belum dikonfigurasi. Mode gambar tersedia lebih dulu.');
+      const asset = await requestVisualGeneration({ ...data, mode: normalizedMode, durationSeconds: Number(data.durationSeconds) });
+      result.replaceChildren(el('strong', { textContent: 'Gambar berhasil dibuat' }), el('p', { className: 'muted', textContent: `Asset ID: ${asset.visualAssetId}` }), asset.visualUrl ? el('img', { className: 'generated-visual', src: asset.visualUrl, alt: data.prompt }) : el('p', { className: 'muted', textContent: 'Asset tersimpan; signed URL belum tersedia.' }));
     } catch (error) {
       result.replaceChildren(el('strong', { textContent: 'Visual belum dapat diproses' }), el('p', { className: 'muted', textContent: error.message }));
     } finally { button.disabled = false; }
